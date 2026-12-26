@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Myers-Briggs personality test</title>
+<meta name="claude:search" content="A 50-question Myers-Briggs personality test, also called an MBTI quiz. You answer one question at a time by picking big yellow or blue blocks, then see your four-letter type, the points for each letter, what the letters mean and the completed scoring sheet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14162b);--ink:light-dark(#15183a,#f3f2fa);--soft:light-dark(#575a75,#b4b6d0);--line:light-dark(#d5d6e2,#3b3e60);--a:#ffc93c;--b:#2742c9;--c:#c93a22}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Gabarito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:900px;margin:auto;padding:24px 16px 56px}
+h1{font-size:22px;margin:0 0 20px;line-height:1.1}
+h2{font-size:clamp(26px,5vw,38px);line-height:1.12;margin:6px 0 22px;text-wrap:balance;outline:0}
+h3{font-size:22px;margin:40px 0 12px}
+p{max-width:65ch;margin:0 0 12px}
+.soft{color:var(--soft)}
+.track{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-bottom:18px}
+.track i{display:block;height:100%;background:var(--b);transition:width .2s}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .track i{background:var(--a)}}
+:root[data-theme=dark] .track i{background:var(--a)}
+#part{margin:0}
+#q{min-height:2.3em}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:48px;border-radius:12px;border:2px solid var(--line);background:none;padding:8px 20px}
+button:focus-visible,summary:focus-visible{outline:4px solid var(--c);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+#opts button{display:flex;flex-direction:column;justify-content:space-between;gap:16px;text-align:left;min-height:clamp(96px,19vh,200px);padding:18px 20px;border:0;border-radius:18px;font-size:clamp(20px,3vw,25px);line-height:1.2}
+#opts button:nth-child(1){background:var(--a);color:#15183a}
+#opts button:nth-child(2){background:var(--b);color:#fff}
+#opts button:nth-child(3){background:var(--c);color:#fff}
+#opts b{font-size:18px}
+#opts [aria-pressed=true]{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#type{font-size:clamp(84px,24vw,190px);font-weight:700;line-height:1;letter-spacing:.02em;background:var(--a);color:#15183a;border-radius:22px;text-align:center;padding:.12em 0 .16em;margin:0 0 20px}
+.bar{margin:0 0 18px}
+.bar div{display:flex;justify-content:space-between;gap:12px;color:var(--soft)}
+.bar .win{color:var(--ink);font-weight:700}
+.bar .m{height:24px;border-radius:8px;overflow:hidden;gap:0;margin-top:4px}
+.m i:first-child{background:var(--a)}.m i:last-child{background:var(--b);flex:1}
+#tie{border:3px solid var(--c);border-radius:16px;padding:16px;margin-bottom:22px}
+#tie .row{margin:0}
+dl{margin:0}dt{font-weight:700;margin-top:14px;font-size:19px}dd{margin:0;max-width:65ch}
+details{border-top:2px solid var(--line);padding:14px 0;margin-top:28px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+#sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;margin-top:14px}
+#sheet ul{list-style:none;margin:6px 0;padding:0}
+#sheet li{display:flex;justify-content:space-between;padding:2px 12px;border:2px solid transparent;color:var(--soft)}
+#sheet .on{border-color:var(--c);border-radius:20px;color:var(--ink);font-weight:700}
+#sheet p{padding:4px 12px;font-weight:700;border-top:2px solid var(--line)}
+footer{color:var(--soft);font-size:15px;margin-top:32px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<h1>Myers-Briggs personality test</h1>
+<section id="test">
+<div class="track" id="track" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="50"><i id="fill"></i></div>
+<p class="soft" id="part"></p>
+<h2 id="q" tabindex="-1"></h2>
+<div id="opts"></div>
+<div class="row"><button id="back">Back</button><button id="next" class="go">Next</button><button id="see" hidden>See my result</button><button id="undo" hidden>Undo start over</button></div>
+<details id="dir"><summary>Directions</summary>
+<p>There are no “right” or “wrong” answers to the questions on this inventory. Your answers will help to show how you like to look at things and how you like to go about deciding things. Knowing your own preferences and learning about other people’s can help you understand what your special strengths are, what kind of work you might enjoy and be successful doing, and how people with different preferences can relate to each other and be valuable to society.</p>
+<p>Read each question carefully and select the choice that applies to you.</p></details>
+</section>
+<section id="result" hidden>
+<h2 id="rh" tabindex="-1">Your personality type is</h2>
+<p id="type"></p>
+<div id="tie" hidden><p>You have equal points for T and F. The original scoring sheet settles this tie by sex: males select T, females select F. Choose one:</p><div class="row"><button id="tieT">T, Thinking</button><button id="tieF">F, Feeling</button></div></div>
+<div id="bars"></div>
+<p class="soft" id="note"></p>
+<h3>What your letters mean</h3><dl id="mine"></dl>
+<div class="row"><button id="copy" class="go">Copy my result</button><button id="edit">Change answers</button><button id="over">Start over</button></div>
+<details><summary>The other four letters</summary><dl id="others"></dl></details>
+<details><summary>My scoring sheet</summary><p class="soft">Your choices are circled. Points are on the right.</p><div id="sheet"></div></details>
+</section>
+<footer>By Katharine C. Briggs &amp; Isabel Briggs Myers. Trait descriptions: www.16personalities.com</footer>
+</main>
+<script>
+{
+const P1=[
+["When you go somewhere for the day, would you rather","Plan what you will do and when","Just go!!"],
+["If you were a teacher, would you rather teach","Facts-based courses","Courses involving opinion or theory"],
+["Are you usually","A “good mixer” with groups of people","Rather quiet and reserved"],
+["Do you more often let","Your heart rule your head","Your head rule your heart"],
+["In doing something that many other people do, would you rather","Invent a way of your own","Do it in the accepted way"],
+["Among your friends are you","Full of news about everybody","One of the last to hear what is going on"],
+["Does the idea of making a list of what you should get done over a weekend","Help you","Stress you","Positively depress you"],
+["When you have a special job to do, do you like to","Organize it carefully before you start","Find out what is necessary as you go along"],
+["Do you tend to have","Broad friendships with many different people","Deep friendship with very few people"],
+["Do you admire more the people who are","Normal-acting to never make themselves the center of attention","Too original and individual to care whether they are the center of attention or not"],
+["Do you prefer to","Arrange picnics, parties etc. well in advance","Be free to do whatever looks like fun when the time comes"],
+["Do you usually get along better with","Realistic people","Imaginative people"],
+["When you are with a group of people, would you usually rather","Join in the talk of the group","Stand back and listen first"],
+["Is it a higher compliment to be called","A person of real feeling","A consistently reasonable person"],
+["In reading for pleasure, do you","Enjoy odd or original ways of saying things","Like writers to say exactly what they mean"],
+["Do you","Talk easily to almost anyone for as long as you have to","Find a lot to say only to certain people or under certain conditions"],
+["Does following a schedule","Appeal to you","Cramp you"],
+["When it is settled well in advance that you will do a certain thing at a certain time, do you find it","Nice to be able to plan accordingly","A little unpleasant to be tied down"],
+["Are you more successful","At following a carefully worked out plan","At dealing with the unexpected and seeing quickly what should be done"],
+["Would you rather be considered","A practical person","An out-of-the-box-thinking person"],
+["In a large group, do you more often","Introduce others","Get introduced"],
+["Do you usually","Value emotion more than logic","Value logic more than feelings"],
+["Would you rather have as a friend","Someone who is always coming up with new ideas","Someone who has both feet on the ground"],
+["Can the new people you meet tell what you are interested in","Right away","Only after they really get to know you"],
+["In your daily work, do you","Usually plan your work so you won’t need to work under pressure","Rather enjoy an emergency that makes you work against time","Hate to work under pressure"],
+["Do you usually","Show your feelings freely","Keep your feelings to yourself"]];
+const P2="Scheduled/Unplanned,Facts/Ideas,Quiet/Hearty,Convincing/Touching,Imaginative/Matter-of-fact,Benefits/Blessings,Peacemaker/Judge,Systematic/Spontaneous,Statement/Concept,Reserved/Talkative,Analyze/Sympathize,Create/Make,Determined/Devoted,Gentle/Firm,Systematic/Casual,Certainty/Theory,Calm/Lively,Justice/Mercy,Fascinating/Sensible,Firm-minded/Warm hearted,Feeling/Thinking,Literal/Figurative,Anticipation/Compassion,Hard/Soft".split(",").map(p=>["Which word appeals to you more?",...p.split("/")]);
+const Q=[...P1,...P2];
+// Scoring sheet: question + choice : points
+const K={
+E:"3A2 6A2 9A2 13A1 16A2 21A2 24A1 26A1 29B2 36B2 43B1",
+I:"3B2 6B1 9B1 13B2 16B2 21B2 24B1 26B0 29A2 36A1 43A1",
+S:"2A2 5B1 10A1 12A1 15B1 20A2 23B2 28A2 31B2 35A2 38B2 42A1 45B2 48A1",
+N:"2B2 5A1 10B2 12B2 15A0 20B2 23A1 28B1 31A0 35B1 38A0 42B2 45A0 48B1",
+T:"4B2 14B2 22B2 30A2 32A1 33B2 37A1 39A1 40B2 44A1 46A2 47B2 49A2 50A2",
+F:"4A1 14A1 22A2 30B1 32B1 33A0 37B2 39B1 40A1 44B2 46B0 47A1 49B1 50B0",
+J:"1A2 7A1 8A1 11A2 17A2 18A1 19A1 25A1 25C0 27A2 34A2 41A2",
+P:"1B2 7B1 7C1 8B2 11B1 17B2 18B1 19B1 25B1 27B2 34B2 41B2"};
+for(const k in K)K[k]=K[k].split(" ").map(s=>{const m=s.match(/^(\d+)([ABC])(\d)$/);return{q:+m[1],c:m[2],p:+m[3]}});
+const T={
+I:["Introverted","prefer solitary activities, think before speaking, get exhausted by social interaction."],
+E:["Extraverted","prefer group activities, think while speaking, get energized by social interaction."],
+N:["Intuitive","imaginative, rely on their intuition, absorbed in ideas, focus on what might happen."],
+S:["Sensing","down-to-earth, rely on their senses, absorbed in practical matters, focus on what has happened."],
+T:["Thinking","tough, follow their minds, focus on objectivity and rationality."],
+F:["Feeling","sensitive, follow their hearts, focus on harmony and cooperation."],
+J:["Judging","decisive, prefer clear rules and guidelines, see deadlines as sacred, seek closure."],
+P:["Perceiving","very good at improvising, prefer keeping their options open, relaxed about their work, seek freedom."]};
+const PAIRS=[["E","I","I"],["S","N","N"],["T","F",null],["J","P","P"]];
+const $=i=>document.getElementById(i),KEY="mb-test-v1";
+let s={a:{},i:0,done:false,tf:null},old=null,moved=-1e3;
+// ignore the second half of a double-click, so it cannot answer the next question
+const tooSoon=()=>performance.now()-moved<350;
+const has=n=>(s.a[n]||"").length>0;
+const count=()=>Q.filter((_,i)=>has(i+1)).length;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const total=l=>K[l].reduce((t,k)=>t+((s.a[k.q]||"").includes(k.c)?k.p:0),0);
+function draw(focus){
+  const res=s.done&&count()===50;
+  $("test").hidden=res;$("result").hidden=!res;
+  if(res)results();else question();
+  if(focus){moved=performance.now();$(res?"rh":"q").focus({preventScroll:true});scrollTo(0,0)}
+  save();
+}
+function question(){
+  const n=s.i+1,q=Q[s.i],c=count();
+  $("fill").style.width=c*2+"%";$("track").setAttribute("aria-valuenow",c);
+  $("part").textContent=`Part ${n>26?2:1}, question ${n} of 50. `+(n===25?"If two answers are true, choose both.":n>26?"Think what the words mean, not how they look or sound.":"Which answer comes closer to how you usually feel or act?");
+  $("q").textContent=q[0]+(n>26?"":"…");
+  $("opts").innerHTML=q.slice(1).map((t,k)=>`<button id="o${"ABC"[k]}" aria-pressed="${(s.a[n]||"").includes("ABC"[k])}"><b>${"ABC"[k]}</b><span>${t}</span></button>`).join("");
+  $("back").disabled=!s.i;
+  $("next").disabled=!has(n);
+  $("next").textContent=c===50&&n===50?"See my result":"Next";
+  $("see").hidden=c<50||n===50;
+  $("undo").hidden=!old;
+}
+function pick(c){
+  const n=s.i+1;
+  if("ABC".indexOf(c)>Q[s.i].length-2)return;
+  s.tf=null;old=null;
+  if(n===25){
+    let v=s.a[n]||"";
+    v=v.includes(c)?v.replace(c,""):(v+c).slice(-2);
+    s.a[n]=v;draw();$("o"+c).focus();return;
+  }
+  const was=count();
+  s.a[n]=c;
+  if(was===50)draw(),$("o"+c).focus();else go();
+}
+function go(){
+  if(!has(s.i+1))return;
+  if(s.i<49)s.i++;
+  else if(count()===50)s.done=true;
+  else s.i=Q.findIndex((_,i)=>!has(i+1));
+  draw(true);
+}
+let text="";
+function results(){
+  const ties=[];let tfTie=false;
+  const win=PAIRS.map(([x,y,t])=>{const a=total(x),b=total(y);
+    if(a!==b)return a>b?x:y;
+    if(t){ties.push(`${x} and ${y} are equal, so the scoring sheet selects ${t}.`);return t}
+    tfTie=true;return s.tf||"?"});
+  $("type").textContent=win.join("");
+  $("tie").hidden=!tfTie;
+  $("tieT").setAttribute("aria-pressed",s.tf==="T");$("tieF").setAttribute("aria-pressed",s.tf==="F");
+  $("tieT").className=s.tf==="T"?"go":"";$("tieF").className=s.tf==="F"?"go":"";
+  $("bars").innerHTML=PAIRS.map(([x,y],i)=>{const a=total(x),b=total(y);
+    return `<div class="bar"><div><span class="${win[i]===x?"win":""}">${T[x][0]} (${x}) ${a}</span><span class="${win[i]===y?"win":""}">${b} ${T[y][0]} (${y})</span></div><div class="m"><i style="width:${a+b?a/(a+b)*100:50}%"></i><i></i></div></div>`}).join("");
+  $("note").textContent=ties.join(" ");
+  const d=l=>`<dt>${T[l][0]} (${l})</dt><dd>${T[l][1][0].toUpperCase()+T[l][1].slice(1)}</dd>`;
+  const mine=win.filter(l=>l!=="?");
+  $("mine").innerHTML=mine.map(d).join("");
+  $("others").innerHTML=PAIRS.flatMap(p=>p.slice(0,2)).filter(l=>!mine.includes(l)).map(d).join("");
+  $("sheet").innerHTML=Object.keys(K).map(l=>`<div><b>${T[l][0]} (${l})</b><ul>${K[l].map(k=>{const on=(s.a[k.q]||"").includes(k.c);return `<li class="${on?"on":""}"><span>${k.q}${k.c}</span><span>${k.p}</span></li>`}).join("")}</ul><p>Total ${total(l)}</p></div>`).join("");
+  text=`My personality type: ${win.join("")} (${PAIRS.map(([x,y])=>`${x} ${total(x)} / ${y} ${total(y)}`).join(", ")})`;
+  $("copy").textContent="Copy my result";
+}
+$("opts").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!tooSoon())pick(b.id[1])});
+$("next").addEventListener("click",go);
+$("back").addEventListener("click",()=>{if(s.i){s.i--;draw(true)}});
+$("edit").addEventListener("click",()=>{s.done=false;s.i=0;draw(true)});
+$("see").addEventListener("click",()=>{s.done=true;draw(true)});
+$("over").addEventListener("click",()=>{old=s;s={a:{},i:0,done:false,tf:null};draw(true)});
+$("undo").addEventListener("click",()=>{s=old;old=null;draw(true)});
+for(const l of "TF")$("tie"+l).addEventListener("click",()=>{s.tf=l;draw()});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(text);$("copy").textContent="Copied"}catch{$("copy").textContent=text}});
+addEventListener("keydown",e=>{if(e.repeat||tooSoon()||e.ctrlKey||e.metaKey||e.altKey||$("test").hidden)return;const k=e.key.toUpperCase();if(k.length===1&&"ABC".includes(k))pick(k)});
+const start=d=>{if(d?.a)s=d;else try{const v=JSON.parse(localStorage.getItem(KEY));if(v?.a)s=v}catch{}draw()};
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>s);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script></body></html>
