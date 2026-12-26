@@ -2,6 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Myers-Briggs personality test</title>
+<meta name="description" content="A 50-question Myers-Briggs (MBTI) personality test. Answer one question at a time and see your four-letter type with the full scoring sheet.">
+<meta property="og:title" content="Myers-Briggs personality test">
+<meta property="og:description" content="50 questions, one at a time. See your four-letter type and scoring sheet.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23ffc93c'/><text x='50' y='68' font-size='52' font-weight='bold' text-anchor='middle' fill='%2315183a' font-family='sans-serif'>?</text></svg>">
 <meta name="claude:search" content="A 50-question Myers-Briggs personality test, also called an MBTI quiz. You answer one question at a time by picking big yellow or blue blocks, then see your four-letter type, the points for each letter, what the letters mean and the completed scoring sheet.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&display=swap">
 <style>
@@ -9,8 +14,10 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Gabarito,system-ui,sans-serif;overflow-x:clip}
-main{max-width:900px;margin:auto;padding:24px 16px 56px}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,light-dark(#fff3cf,#23264d),transparent 60%),radial-gradient(700px 420px at -10% 110%,light-dark(#dfe6ff,#1b1e3d),transparent 60%),var(--bg);min-height:100vh;color:var(--ink);font:500 17px/1.5 Gabarito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:900px;margin:auto;padding:28px 16px 56px}
+.kicker{letter-spacing:.14em;text-transform:uppercase;font-size:13px;font-weight:700;color:var(--soft);margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 22px;max-width:55ch}
 h1{font-size:22px;margin:0 0 20px;line-height:1.1}
 h2{font-size:clamp(26px,5vw,38px);line-height:1.12;margin:6px 0 22px;text-wrap:balance;outline:0}
 h3{font-size:22px;margin:40px 0 12px}
@@ -26,6 +33,9 @@ p{max-width:65ch;margin:0 0 12px}
 button{font:inherit;color:inherit;cursor:pointer;min-height:48px;border-radius:12px;border:2px solid var(--line);background:none;padding:8px 20px}
 button:focus-visible,summary:focus-visible{outline:4px solid var(--c);outline-offset:3px}
 button:disabled{opacity:.4;cursor:default}
+#opts button{transition:transform .15s,box-shadow .15s;box-shadow:0 6px 18px light-dark(#15183a22,#0006)}
+#opts button:hover{transform:translateY(-3px);box-shadow:0 12px 26px light-dark(#15183a33,#0009)}
+#opts button:active{transform:translateY(0) scale(.99)}
 #opts button{display:flex;flex-direction:column;justify-content:space-between;gap:16px;text-align:left;min-height:clamp(96px,19vh,200px);padding:18px 20px;border:0;border-radius:18px;font-size:clamp(20px,3vw,25px);line-height:1.2}
 #opts button:nth-child(1){background:var(--a);color:#15183a}
 #opts button:nth-child(2){background:var(--b);color:#fff}
@@ -53,7 +63,7 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 footer{color:var(--soft);font-size:15px;margin-top:32px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
-<h1>Myers-Briggs personality test</h1>
+<p class="kicker">50 questions · 5 minutes</p><h1>Myers-Briggs personality test</h1><p class="sub">Pick the answer that comes closer to how you usually feel or act. There are no right or wrong answers — keys A, B, C work too.</p>
 <section id="test">
 <div class="track" id="track" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="50"><i id="fill"></i></div>
 <p class="soft" id="part"></p>
@@ -71,7 +81,7 @@ footer{color:var(--soft);font-size:15px;margin-top:32px}
 <div id="bars"></div>
 <p class="soft" id="note"></p>
 <h3>What your letters mean</h3><dl id="mine"></dl>
-<div class="row"><button id="copy" class="go">Copy my result</button><button id="edit">Change answers</button><button id="over">Start over</button></div>
+<div class="row"><button id="copy" class="go">Copy my result</button><button id="share">Share</button><button id="edit">Change answers</button><button id="over">Start over</button></div>
 <details><summary>The other four letters</summary><dl id="others"></dl></details>
 <details><summary>My scoring sheet</summary><p class="soft">Your choices are circled. Points are on the right.</p><div id="sheet"></div></details>
 </section>
@@ -206,6 +216,7 @@ $("see").addEventListener("click",()=>{s.done=true;draw(true)});
 $("over").addEventListener("click",()=>{old=s;s={a:{},i:0,done:false,tf:null};draw(true)});
 $("undo").addEventListener("click",()=>{s=old;old=null;draw(true)});
 for(const l of "TF")$("tie"+l).addEventListener("click",()=>{s.tf=l;draw()});
+$("share").addEventListener("click",async()=>{try{if(navigator.share)await navigator.share({title:"My Myers-Briggs type",text,url:location.href});else{await navigator.clipboard.writeText(text+" "+location.href);$("share").textContent="Copied link"}}catch{}});
 $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(text);$("copy").textContent="Copied"}catch{$("copy").textContent=text}});
 addEventListener("keydown",e=>{if(e.repeat||tooSoon()||e.ctrlKey||e.metaKey||e.altKey||$("test").hidden)return;const k=e.key.toUpperCase();if(k.length===1&&"ABC".includes(k))pick(k)});
 const start=d=>{if(d?.a)s=d;else try{const v=JSON.parse(localStorage.getItem(KEY));if(v?.a)s=v}catch{}draw()};
